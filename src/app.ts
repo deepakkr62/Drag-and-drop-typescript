@@ -1,5 +1,49 @@
-//autobind function decorator
+//validate
 
+interface Validatable {
+  value: string | number;
+  required?: boolean;
+  minLength?: number;
+  maxLength?: number;
+  min?: number;
+  max?: number;
+}
+
+function validate(validatableInput: Validatable): boolean {
+  let isValid = true;
+  if (validatableInput.required) {
+    isValid = isValid && validatableInput.value.toString().trim().length !== 0;
+  }
+  if (
+    validatableInput.minLength != null &&
+    typeof validatableInput.value === "string"
+  ) {
+    isValid =
+      isValid && validatableInput.value.length >= validatableInput.minLength;
+  }
+  if (
+    validatableInput.maxLength != null &&
+    typeof validatableInput.value === "string"
+  ) {
+    isValid =
+      isValid && validatableInput.value.length <= validatableInput.maxLength;
+  }
+  if (
+    validatableInput.min != null &&
+    typeof validatableInput.value === "number"
+  ) {
+    isValid = isValid && +validatableInput.value >= validatableInput.min;
+  }
+  if (
+    validatableInput.max != null &&
+    typeof validatableInput.value === "number"
+  ) {
+    isValid = isValid && +validatableInput.value <= validatableInput.max;
+  }
+
+  return isValid;
+}
+//autobind function decorator
 function autobind(_: any, _2: string, descriptor: PropertyDescriptor) {
   const Orignalmethod = descriptor.value;
   const newDescriptor: PropertyDescriptor = {
@@ -50,10 +94,25 @@ class ProjectInput {
     const enterDescription = this.descriptionInputElement.value;
     const enterPeople = this.peopleInputElement.value;
 
+    const titleValidatable: Validatable = {
+      value: enterTitle,
+      required: true,
+    };
+    const descriptionValidatable: Validatable = {
+      value: enterDescription,
+      required: true,
+    };
+    const peopleValidatable: Validatable = {
+      value: +enterPeople,
+      required: true,
+      min: 1,
+      max: 5,
+    };
+
     if (
-      enterTitle.trim().length === 0 ||
-      enterDescription.trim().length === 0 ||
-      enterPeople.trim().length === 0
+      !validate(titleValidatable) ||
+      !validate(descriptionValidatable) ||
+      !validate(peopleValidatable)
     ) {
       alert("Invalid input, please try again!");
       return;
