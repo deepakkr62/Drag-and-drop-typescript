@@ -154,6 +154,13 @@ abstract class Component<T extends HTMLElement, U extends HTMLElement> {
 
 class ProjectItem extends Component<HTMLUListElement, HTMLLIElement> {
   private project: Project;
+  get persons() {
+    if (this.project.people === 1) {
+      return "1 person";
+    } else {
+      return `${this.project.people} persons`;
+    }
+  }
   constructor(hostId: string, project: Project) {
     super("single-project", hostId, false, project.id);
     this.project = project;
@@ -163,8 +170,7 @@ class ProjectItem extends Component<HTMLUListElement, HTMLLIElement> {
   configure() {}
   renderContent() {
     this.Element.querySelector("h2")!.textContent = this.project.title;
-    this.Element.querySelector("h3")!.textContent =
-      this.project.people.toString() + " people assigned";
+    this.Element.querySelector("h3")!.textContent = this.persons + " assigned";
     this.Element.querySelector("p")!.textContent = this.project.description;
   }
 }
